@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="CapturaSaude.CatalogoPlanos.Api/CapturaSaude.CatalogoPlanos.Api.csproj" />
+  <Project Path="CapturaSaude.CatalogoPlanos.Aplicacao/CapturaSaude.CatalogoPlanos.Aplicacao.csproj" />
+  <Project Path="CapturaSaude.CatalogoPlanos.Dominio/CapturaSaude.CatalogoPlanos.Dominio.csproj" />
+  <Project Path="CapturaSaude.CatalogoPlanos.Infra/CapturaSaude.CatalogoPlanos.Infra.csproj" />
+  <Project Path="CapturaSaude.CatalogoPlanos.Worker/CapturaSaude.CatalogoPlanos.Worker.csproj" />
+</Solution>
