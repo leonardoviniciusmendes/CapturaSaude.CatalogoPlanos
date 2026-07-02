@@ -82,7 +82,7 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             {
                 var primeiroItem = itens[0];
 
-                operadoraNome = TryGetString(primeiroItem, "grupo_nome");
+                operadoraNome = TryGetString(primeiroItem, "grupo_nome") ?? operadoraNome;
             }
             if (root.TryGetProperty("corretor", out var corretorEl) && corretorEl.ValueKind == JsonValueKind.Object)
                 corretor = TryGetString(corretorEl, "nome") ?? corretor;
@@ -99,6 +99,8 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             await _db.SaveChangesAsync(cancellationToken);
 
             var planosPorIdExterno = new Dictionary<int, PlanoSaude>();
+            var planosPorChave = new Dictionary<string, PlanoSaude>(StringComparer.OrdinalIgnoreCase);
+            var faixasAdicionadas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (root.TryGetProperty("itens", out var itensEl) && itensEl.ValueKind == JsonValueKind.Array)
             {
@@ -107,8 +109,8 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                     if (!item.TryGetProperty("planos", out var planosEl) || planosEl.ValueKind != JsonValueKind.Array)
                         continue;
 
-                    var planosDoItem = MapPlanosDoItem(operadora.Id, tipoPlano, planosPorIdExterno, planosEl);
-                    MapFaixasDoItem(planosDoItem, item);
+                    var planosDoItem = MapPlanosDoItem(operadora.Id, tipoPlano, planosPorIdExterno, planosPorChave, planosEl);
+                    MapFaixasDoItem(planosDoItem, item, faixasAdicionadas);
                 }
             }
 
@@ -122,8 +124,8 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                 if (redeResponse.IsSuccessStatusCode)
                 {
                     using var sr = await redeResponse.Content.ReadAsStreamAsync(cancellationToken);
-                    using var redeDoc = await JsonDocument.ParseAsync(sr, cancellationToken: cancellationToken);                    
-                    ExtractAndSaveRedes(planosPorIdExterno.Values, redeDoc.RootElement);
+                    using var redeDoc = await JsonDocument.ParseAsync(sr, cancellationToken: cancellationToken);
+                    ExtractAndSaveRedes(planosPorIdExterno, redeDoc.RootElement);
                     await _db.SaveChangesAsync(cancellationToken);
 
                 }
@@ -134,6 +136,7 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             Guid operadoraId,
             TipoPlano tipoPlano,
             Dictionary<int, PlanoSaude> planosPorIdExterno,
+            Dictionary<string, PlanoSaude> planosPorChave,
             JsonElement planosEl)
         {
             var planosDoItem = new List<PlanoSaude>();
@@ -142,11 +145,19 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             {
                 var planoIdExterno = TryGetInt(planoEl, "id");
                 var nomePlano = TryGetString(planoEl, "nome") ?? "Plano";
+                var chavePlano = BuildPlanoKey(planoIdExterno, nomePlano);
 
                 PlanoSaude plano;
                 if (planoIdExterno.HasValue && planosPorIdExterno.TryGetValue(planoIdExterno.Value, out var existente))
                 {
                     plano = existente;
+                }
+                else if (planosPorChave.TryGetValue(chavePlano, out existente))
+                {
+                    plano = existente;
+
+                    if (planoIdExterno.HasValue)
+                        planosPorIdExterno[planoIdExterno.Value] = plano;
                 }
                 else
                 {
@@ -161,6 +172,8 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
 
                     if (planoIdExterno.HasValue)
                         planosPorIdExterno[planoIdExterno.Value] = plano;
+
+                    planosPorChave[chavePlano] = plano;
                 }
 
                 planosDoItem.Add(plano);
@@ -169,7 +182,10 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             return planosDoItem;
         }
 
-        private void MapFaixasDoItem(List<PlanoSaude> planosDoItem, JsonElement item)
+        private void MapFaixasDoItem(
+            List<PlanoSaude> planosDoItem,
+            JsonElement item,
+            HashSet<string> faixasAdicionadas)
         {
             if (!item.TryGetProperty("valores", out var valoresEl) ||
                 valoresEl.ValueKind != JsonValueKind.Object ||
@@ -190,6 +206,11 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                 for (var i = 0; i < planosDoItem.Count && i < precos.Count; i++)
                 {
                     var preco = TryGetDecimal(precos[i]) ?? 0m;
+                    var faixaKey = $"{planosDoItem[i].Id:N}|{NormalizeKey(faixa)}|{preco.ToString(CultureInfo.InvariantCulture)}";
+
+                    if (!faixasAdicionadas.Add(faixaKey))
+                        continue;
+
                     _db.Faixas.Add(new FaixaPrecoPlano
                     {
                         PlanoSaudeId = planosDoItem[i].Id,
@@ -201,26 +222,29 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
         }
 
         private void ExtractAndSaveRedes(
-     IEnumerable<PlanoSaude> planos,
-     JsonElement el)
+            Dictionary<int, PlanoSaude> planosPorIdExterno,
+            JsonElement el)
         {
             if (!TryGetObject(el, "redes", out var redesEl))
                 return;
 
+            var redesAdicionadas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             foreach (var redeProp in redesEl.EnumerateObject())
             {
                 var redeNode = redeProp.Value;
+                var planoIdExterno = TryGetInt(redeNode, "plano_id");
+
+                if (!planoIdExterno.HasValue || !planosPorIdExterno.TryGetValue(planoIdExterno.Value, out var plano))
+                    continue;
 
                 if (!TryGetObject(redeNode, "tipos", out var tiposEl))
                     continue;
 
-                foreach (var plano in planos)
-                {
-                    ExtractTiposRede(plano, tiposEl);
-                }
+                ExtractTiposRede(plano, tiposEl, redesAdicionadas);
             }
         }
-        private void ExtractTiposRede(PlanoSaude plano, JsonElement tiposEl)
+        private void ExtractTiposRede(PlanoSaude plano, JsonElement tiposEl, HashSet<string> redesAdicionadas)
         {
             foreach (var tipoProp in tiposEl.EnumerateObject())
             {
@@ -235,14 +259,15 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                 if (!TryGetObject(tipoObj, "cidades", out var cidadesEl))
                     continue;
 
-                ExtractCidadesRede(plano, tipoEnum, cidadesEl);
+                ExtractCidadesRede(plano, tipoEnum, cidadesEl, redesAdicionadas);
             }
         }
 
         private void ExtractCidadesRede(
             PlanoSaude plano,
             TipoRede tipoEnum,
-            JsonElement cidadesEl)
+            JsonElement cidadesEl,
+            HashSet<string> redesAdicionadas)
         {
             foreach (var cityProp in cidadesEl.EnumerateObject())
             {
@@ -259,7 +284,7 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                 if (!TryGetArray(cityObj, "credenciados", out var credenciadosEl))
                     continue;
 
-                ExtractCredenciadosRede(plano, tipoEnum, cidade, zona, credenciadosEl);
+                ExtractCredenciadosRede(plano, tipoEnum, cidade, zona, credenciadosEl, redesAdicionadas);
             }
         }
 
@@ -268,24 +293,32 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
             TipoRede tipoEnum,
             string? cidade,
             string? zona,
-            JsonElement credenciadosEl)
+            JsonElement credenciadosEl,
+            HashSet<string> redesAdicionadas)
         {
             foreach (var cred in credenciadosEl.EnumerateArray())
             {
                 if (cred.ValueKind != JsonValueKind.Object)
                     continue;
 
+                var nome = TryGetString(cred, "credenciado_nome")
+                    ?? TryGetString(cred, "nome")
+                    ?? "-";
+                var atendimento = TryGetString(cred, "atends")
+                    ?? TryGetString(cred, "atendimento");
+                var redeKey = $"{plano.Id:N}|{NormalizeKey(nome)}|{tipoEnum}|{NormalizeKey(cidade)}|{NormalizeKey(zona)}|{NormalizeKey(atendimento)}";
+
+                if (!redesAdicionadas.Add(redeKey))
+                    continue;
+
                 _db.Redes.Add(new RedeCredenciada
                 {
                     PlanoSaudeId = plano.Id,
-                    Nome = TryGetString(cred, "credenciado_nome")
-                        ?? TryGetString(cred, "nome")
-                        ?? "-",
+                    Nome = nome,
                     Tipo = tipoEnum,
                     Cidade = cidade,
                     Zona = zona,
-                    Atendimento = TryGetString(cred, "atends")
-                        ?? TryGetString(cred, "atendimento")
+                    Atendimento = atendimento
                 });
             }
         }
@@ -313,6 +346,21 @@ namespace CapturaSaude.CatalogoPlanos.Aplicacao.Services
                    el.TryGetProperty(propertyName, out value) &&
                    value.ValueKind == JsonValueKind.Array;
         }
+
+        private static string BuildPlanoKey(int? planoIdExterno, string nomePlano)
+        {
+            return planoIdExterno.HasValue
+                ? $"id:{planoIdExterno.Value}"
+                : $"nome:{NormalizeKey(nomePlano)}";
+        }
+
+        private static string NormalizeKey(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? string.Empty
+                : value.Trim().ToLowerInvariant();
+        }
+
         private static string? TryGetString(JsonElement el, string name)
         {
             if (el.ValueKind != JsonValueKind.Object) return null;
