@@ -48,19 +48,19 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
     public class Administradora
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
 
     }
     public class Entidade
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
 
     }
     public class Profissao
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
 
     }
     public class PlanoSaude
