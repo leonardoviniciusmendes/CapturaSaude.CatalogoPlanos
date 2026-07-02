@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ligado01
+      MYSQL_DATABASE: captura_saude_catalogo_planos
+    ports:
+      - "3319:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    depends_on:
+      - db
+    ports:
+      - "5000:80"
+    environment:
+      - ConnectionStrings__Default=Server=db;Port=3306;Database=captura_saude_catalogo_planos;User=root;Password=ligado01;
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      - db
+    environment:
+      - ConnectionStrings__Default=Server=db;Port=3306;Database=captura_saude_catalogo_planos;User=root;Password=ligado01;
