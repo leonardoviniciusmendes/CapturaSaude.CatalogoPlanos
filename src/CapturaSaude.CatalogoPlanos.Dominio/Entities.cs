@@ -41,8 +41,28 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public string? Corretor { get; set; }
 
         public ICollection<PlanoSaude> Planos { get; set; } = new List<PlanoSaude>();
+        public Administradora? Administradora { get; set; }
+        public Entidade? Entidade { get; set; }
+        public Profissao? Profissao { get; set; }
     }
+    public class Administradora
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string Nome { get; set; }
 
+    }
+    public class Entidade
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string Nome { get; set; }
+
+    }
+    public class Profissao
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string Nome { get; set; }
+
+    }
     public class PlanoSaude
     {
         public Guid Id { get; set; } = Guid.NewGuid();

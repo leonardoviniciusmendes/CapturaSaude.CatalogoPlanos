@@ -19,6 +19,36 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                 .HasAnnotation("ProductVersion", "7.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.Administradora", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Administradoras");
+                });
+
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.Entidade", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Entidades");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.FaixaPrecoPlano", b =>
                 {
                     b.Property<Guid>("Id")
@@ -108,8 +138,14 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid?>("AdministradoraId")
+                        .HasColumnType("char(36)");
+
                     b.Property<string>("Corretor")
                         .HasColumnType("longtext");
+
+                    b.Property<Guid?>("EntidadeId")
+                        .HasColumnType("char(36)");
 
                     b.Property<Guid>("ImportacaoSimulacaoId")
                         .HasColumnType("char(36)");
@@ -121,9 +157,18 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<Guid?>("ProfissaoId")
+                        .HasColumnType("char(36)");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("AdministradoraId");
+
+                    b.HasIndex("EntidadeId");
+
                     b.HasIndex("ImportacaoSimulacaoId");
+
+                    b.HasIndex("ProfissaoId");
 
                     b.ToTable("Operadoras");
                 });
@@ -228,6 +273,21 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.ToTable("PlanoTabelas");
                 });
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.Profissao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Profissoes");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
                 {
                     b.Property<Guid>("Id")
@@ -308,13 +368,31 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
 
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.Operadora", b =>
                 {
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.Administradora", "Administradora")
+                        .WithMany()
+                        .HasForeignKey("AdministradoraId");
+
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.Entidade", "Entidade")
+                        .WithMany()
+                        .HasForeignKey("EntidadeId");
+
                     b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.ImportacaoSimulacao", "ImportacaoSimulacao")
                         .WithMany("Operadoras")
                         .HasForeignKey("ImportacaoSimulacaoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.Profissao", "Profissao")
+                        .WithMany()
+                        .HasForeignKey("ProfissaoId");
+
+                    b.Navigation("Administradora");
+
+                    b.Navigation("Entidade");
+
                     b.Navigation("ImportacaoSimulacao");
+
+                    b.Navigation("Profissao");
                 });
 
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoInformacao", b =>

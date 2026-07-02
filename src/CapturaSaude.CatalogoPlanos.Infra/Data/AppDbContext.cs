@@ -15,9 +15,31 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Data
         public DbSet<RedeCredenciada> Redes { get; set; } = null!;
         public DbSet<PlanoInformacao> PlanoInformacoes { get; set; } = null!;
         public DbSet<LogImportacao> Logs { get; set; } = null!;
+        public DbSet<Profissao> Profissoes { get; set; } = null!;
+        public DbSet<Administradora> Administradoras { get; set; } = null!;
+        public DbSet<Entidade> Entidades  { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Profissao>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Nome).IsRequired();
+            });
+
+            modelBuilder.Entity<Administradora>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Nome).IsRequired();
+            });
+
+            modelBuilder.Entity<Entidade>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Nome).IsRequired();
+            });
+
+
             modelBuilder.Entity<ImportacaoSimulacao>(b =>
             {
                 b.HasKey(x => x.Id);
