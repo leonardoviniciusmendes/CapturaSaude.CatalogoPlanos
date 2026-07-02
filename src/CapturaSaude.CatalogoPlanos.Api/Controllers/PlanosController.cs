@@ -16,7 +16,12 @@ public class PlanosController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id, [FromServices] CapturaSaude.CatalogoPlanos.Infra.Data.AppDbContext db)
     {
-        var p = await db.Planos.Include(pl => pl.Faixas).Include(pl => pl.Redes).FirstOrDefaultAsync(pl => pl.Id == id);
+        var p = await db.Planos
+            .Include(pl => pl.Faixas)
+            .Include(pl => pl.Tabelas)
+            .Include(pl => pl.Redes)
+            .Include(pl => pl.Informacoes)
+            .FirstOrDefaultAsync(pl => pl.Id == id);
         if (p == null) return NotFound();
         return Ok(p);
     }

@@ -31,7 +31,13 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Repositories
                         .ThenInclude(p => p.Faixas)
                 .Include(i => i.Operadoras)
                     .ThenInclude(o => o.Planos)
+                        .ThenInclude(p => p.Tabelas)
+                .Include(i => i.Operadoras)
+                    .ThenInclude(o => o.Planos)
                         .ThenInclude(p => p.Redes)
+                .Include(i => i.Operadoras)
+                    .ThenInclude(o => o.Planos)
+                        .ThenInclude(p => p.Informacoes)
                 .FirstOrDefaultAsync(i => i.Id == id);
         }
 

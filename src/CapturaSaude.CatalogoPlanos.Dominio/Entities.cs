@@ -48,11 +48,32 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid OperadoraId { get; set; }
         public Operadora? Operadora { get; set; }
+        public int? CodigoExterno { get; set; }
         public string Nome { get; set; } = string.Empty;
         public TipoPlano Tipo { get; set; } = TipoPlano.NaoIdentificado;
 
+        public ICollection<PlanoTabela> Tabelas { get; set; } = new List<PlanoTabela>();
         public ICollection<FaixaPrecoPlano> Faixas { get; set; } = new List<FaixaPrecoPlano>();
         public ICollection<RedeCredenciada> Redes { get; set; } = new List<RedeCredenciada>();
+        public ICollection<PlanoInformacao> Informacoes { get; set; } = new List<PlanoInformacao>();
+    }
+
+    public class PlanoTabela
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid PlanoSaudeId { get; set; }
+        public PlanoSaude? PlanoSaude { get; set; }
+        public int? CodigoExterno { get; set; }
+        public string? Codigo { get; set; }
+        public string? AcomodacaoNome { get; set; }
+        public string? AcomodacaoSigla { get; set; }
+        public string? FaixaSegurados { get; set; }
+        public string? Descricao { get; set; }
+        public DateTime? DataInicial { get; set; }
+        public bool? IsAdesao { get; set; }
+        public bool? IsPublicada { get; set; }
+
+        public ICollection<FaixaPrecoPlano> Faixas { get; set; } = new List<FaixaPrecoPlano>();
     }
 
     public class FaixaPrecoPlano
@@ -60,7 +81,10 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid PlanoSaudeId { get; set; }
         public PlanoSaude? PlanoSaude { get; set; }
+        public Guid? PlanoTabelaId { get; set; }
+        public PlanoTabela? PlanoTabela { get; set; }
         public string Faixa { get; set; } = string.Empty; // ex: 0-18, 19-23
+        public int? Vidas { get; set; }
         public decimal Preco { get; set; }
     }
 
@@ -69,6 +93,7 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid PlanoSaudeId { get; set; }
         public PlanoSaude? PlanoSaude { get; set; }
+        public int? CodigoExterno { get; set; }
         public string Nome { get; set; } = string.Empty;
         public TipoRede Tipo { get; set; } = TipoRede.Outros;
         public string? Estado { get; set; }
@@ -78,5 +103,15 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public string? Zona { get; set; }
         public string? Atendimento { get; set; }
         public decimal? Score { get; set; }
+    }
+
+    public class PlanoInformacao
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid PlanoSaudeId { get; set; }
+        public PlanoSaude? PlanoSaude { get; set; }
+        public string Categoria { get; set; } = string.Empty;
+        public string Conteudo { get; set; } = string.Empty;
+        public int Ordem { get; set; }
     }
 }

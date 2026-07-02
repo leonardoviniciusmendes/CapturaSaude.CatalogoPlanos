@@ -32,12 +32,21 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Property<Guid>("PlanoSaudeId")
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid?>("PlanoTabelaId")
+                        .HasColumnType("char(36)");
+
                     b.Property<decimal>("Preco")
-                        .HasColumnType("decimal(65,30)");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Vidas")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("PlanoSaudeId");
+
+                    b.HasIndex("PlanoTabelaId");
 
                     b.ToTable("Faixas");
                 });
@@ -119,11 +128,41 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.ToTable("Operadoras");
                 });
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoInformacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PlanoSaudeId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanoSaudeId");
+
+                    b.ToTable("PlanoInformacoes");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoSaude", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
+
+                    b.Property<int?>("CodigoExterno")
+                        .HasColumnType("int");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -137,9 +176,56 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CodigoExterno");
+
                     b.HasIndex("OperadoraId");
 
                     b.ToTable("Planos");
+                });
+
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoTabela", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AcomodacaoNome")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("AcomodacaoSigla")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Codigo")
+                        .HasColumnType("longtext");
+
+                    b.Property<int?>("CodigoExterno")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DataInicial")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Descricao")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FaixaSegurados")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool?>("IsAdesao")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("IsPublicada")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("PlanoSaudeId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoExterno");
+
+                    b.HasIndex("PlanoSaudeId");
+
+                    b.ToTable("PlanoTabelas");
                 });
 
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
@@ -160,6 +246,9 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Property<string>("Cidade")
                         .HasColumnType("longtext");
 
+                    b.Property<int?>("CodigoExterno")
+                        .HasColumnType("int");
+
                     b.Property<string>("Estado")
                         .HasColumnType("longtext");
 
@@ -171,7 +260,8 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .HasColumnType("char(36)");
 
                     b.Property<decimal?>("Score")
-                        .HasColumnType("decimal(65,30)");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
@@ -180,6 +270,8 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CodigoExterno");
 
                     b.HasIndex("PlanoSaudeId");
 
@@ -194,7 +286,13 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.PlanoTabela", "PlanoTabela")
+                        .WithMany("Faixas")
+                        .HasForeignKey("PlanoTabelaId");
+
                     b.Navigation("PlanoSaude");
+
+                    b.Navigation("PlanoTabela");
                 });
 
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.LogImportacao", b =>
@@ -219,6 +317,17 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Navigation("ImportacaoSimulacao");
                 });
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoInformacao", b =>
+                {
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.PlanoSaude", "PlanoSaude")
+                        .WithMany("Informacoes")
+                        .HasForeignKey("PlanoSaudeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PlanoSaude");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoSaude", b =>
                 {
                     b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.Operadora", "Operadora")
@@ -228,6 +337,17 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                         .IsRequired();
 
                     b.Navigation("Operadora");
+                });
+
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoTabela", b =>
+                {
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.PlanoSaude", "PlanoSaude")
+                        .WithMany("Tabelas")
+                        .HasForeignKey("PlanoSaudeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PlanoSaude");
                 });
 
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
@@ -257,7 +377,16 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                 {
                     b.Navigation("Faixas");
 
+                    b.Navigation("Informacoes");
+
                     b.Navigation("Redes");
+
+                    b.Navigation("Tabelas");
+                });
+
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoTabela", b =>
+                {
+                    b.Navigation("Faixas");
                 });
 #pragma warning restore 612, 618
         }

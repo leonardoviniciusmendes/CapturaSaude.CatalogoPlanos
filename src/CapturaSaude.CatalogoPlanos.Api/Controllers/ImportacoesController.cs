@@ -30,7 +30,9 @@ public class ImportacoesController : ControllerBase
     public async Task<IActionResult> GetById(Guid id, [FromServices] CapturaSaude.CatalogoPlanos.Infra.Data.AppDbContext db)
     {
         var imp = await db.Importacoes.Include(i => i.Operadoras).ThenInclude(o => o.Planos).ThenInclude(p => p.Faixas)
+            .Include(i => i.Operadoras).ThenInclude(o => o.Planos).ThenInclude(p => p.Tabelas)
             .Include(i => i.Operadoras).ThenInclude(o => o.Planos).ThenInclude(p => p.Redes)
+            .Include(i => i.Operadoras).ThenInclude(o => o.Planos).ThenInclude(p => p.Informacoes)
             .FirstOrDefaultAsync(i => i.Id == id);
         if (imp == null) return NotFound();
         return Ok(imp);

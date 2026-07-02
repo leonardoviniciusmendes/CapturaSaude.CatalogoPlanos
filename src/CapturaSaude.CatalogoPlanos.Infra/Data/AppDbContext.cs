@@ -10,8 +10,10 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Data
         public DbSet<ImportacaoSimulacao> Importacoes { get; set; } = null!;
         public DbSet<Operadora> Operadoras { get; set; } = null!;
         public DbSet<PlanoSaude> Planos { get; set; } = null!;
+        public DbSet<PlanoTabela> PlanoTabelas { get; set; } = null!;
         public DbSet<FaixaPrecoPlano> Faixas { get; set; } = null!;
         public DbSet<RedeCredenciada> Redes { get; set; } = null!;
+        public DbSet<PlanoInformacao> PlanoInformacoes { get; set; } = null!;
         public DbSet<LogImportacao> Logs { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -33,18 +35,38 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Data
             {
                 b.HasKey(x => x.Id);
                 b.HasOne(x => x.Operadora).WithMany(o => o.Planos).HasForeignKey(x => x.OperadoraId);
+                b.HasIndex(x => x.CodigoExterno);
             });
 
             modelBuilder.Entity<FaixaPrecoPlano>(b =>
             {
                 b.HasKey(x => x.Id);
                 b.HasOne(x => x.PlanoSaude).WithMany(p => p.Faixas).HasForeignKey(x => x.PlanoSaudeId);
+                b.HasOne(x => x.PlanoTabela).WithMany(p => p.Faixas).HasForeignKey(x => x.PlanoTabelaId);
+                b.Property(x => x.Preco).HasPrecision(18, 2);
+            });
+
+            modelBuilder.Entity<PlanoTabela>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasOne(x => x.PlanoSaude).WithMany(p => p.Tabelas).HasForeignKey(x => x.PlanoSaudeId);
+                b.HasIndex(x => x.CodigoExterno);
             });
 
             modelBuilder.Entity<RedeCredenciada>(b =>
             {
                 b.HasKey(x => x.Id);
                 b.HasOne(x => x.PlanoSaude).WithMany(p => p.Redes).HasForeignKey(x => x.PlanoSaudeId);
+                b.HasIndex(x => x.CodigoExterno);
+                b.Property(x => x.Score).HasPrecision(18, 2);
+            });
+
+            modelBuilder.Entity<PlanoInformacao>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Categoria).IsRequired();
+                b.Property(x => x.Conteudo).IsRequired();
+                b.HasOne(x => x.PlanoSaude).WithMany(p => p.Informacoes).HasForeignKey(x => x.PlanoSaudeId);
             });
 
             modelBuilder.Entity<LogImportacao>(b =>
