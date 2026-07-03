@@ -120,9 +120,35 @@ namespace CapturaSaude.CatalogoPlanos.Dominio
         public string? Cidade { get; set; }
         public string? Bairro { get; set; }
         public string? Cep { get; set; }
+        public string? Endereco { get; set; }
         public string? Zona { get; set; }
+        public string? Telefone { get; set; }
         public string? Atendimento { get; set; }
         public decimal? Score { get; set; }
+        public decimal? Latitude { get; set; }
+        public decimal? Longitude { get; set; }
+        public string? FonteGeocoding { get; set; }
+        public decimal? ScoreGeocoding { get; set; }
+        public bool GeocodingProcessado { get; set; }
+        public string? GeocodingErro { get; set; }
+        public bool RevisaoManual { get; set; }
+        public DateTime? DataGeocoding { get; set; }
+
+        public ICollection<RedeAlteracaoHistorico> HistoricoAlteracoes { get; set; } = new List<RedeAlteracaoHistorico>();
+    }
+
+    public class RedeAlteracaoHistorico
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid RedeCredenciadaId { get; set; }
+        public RedeCredenciada? RedeCredenciada { get; set; }
+        public string Campo { get; set; } = string.Empty;
+        public string? ValorAnterior { get; set; }
+        public string? ValorNovo { get; set; }
+        public string OrigemAlteracao { get; set; } = string.Empty;
+        public string? Usuario { get; set; }
+        public string? Observacao { get; set; }
+        public DateTime DataAlteracao { get; set; } = DateTime.UtcNow;
     }
 
     public class PlanoInformacao

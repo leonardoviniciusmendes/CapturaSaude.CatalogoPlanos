@@ -288,6 +288,45 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.ToTable("Profissoes");
                 });
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeAlteracaoHistorico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Campo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("DataAlteracao")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Observacao")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("OrigemAlteracao")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("RedeCredenciadaId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Usuario")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ValorAnterior")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ValorNovo")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RedeCredenciadaId");
+
+                    b.ToTable("RedeAlteracaoHistoricos");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
                 {
                     b.Property<Guid>("Id")
@@ -309,8 +348,31 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Property<int?>("CodigoExterno")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DataGeocoding")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Endereco")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Estado")
                         .HasColumnType("longtext");
+
+                    b.Property<string>("FonteGeocoding")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("GeocodingErro")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("GeocodingProcessado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -319,9 +381,19 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Property<Guid>("PlanoSaudeId")
                         .HasColumnType("char(36)");
 
+                    b.Property<bool>("RevisaoManual")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<decimal?>("Score")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ScoreGeocoding")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Telefone")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
@@ -333,7 +405,11 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
 
                     b.HasIndex("CodigoExterno");
 
+                    b.HasIndex("GeocodingProcessado");
+
                     b.HasIndex("PlanoSaudeId");
+
+                    b.HasIndex("RevisaoManual");
 
                     b.ToTable("Redes");
                 });
@@ -428,6 +504,17 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
                     b.Navigation("PlanoSaude");
                 });
 
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeAlteracaoHistorico", b =>
+                {
+                    b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", "RedeCredenciada")
+                        .WithMany("HistoricoAlteracoes")
+                        .HasForeignKey("RedeCredenciadaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RedeCredenciada");
+                });
+
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
                 {
                     b.HasOne("CapturaSaude.CatalogoPlanos.Dominio.PlanoSaude", "PlanoSaude")
@@ -465,6 +552,11 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Migrations
             modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.PlanoTabela", b =>
                 {
                     b.Navigation("Faixas");
+                });
+
+            modelBuilder.Entity("CapturaSaude.CatalogoPlanos.Dominio.RedeCredenciada", b =>
+                {
+                    b.Navigation("HistoricoAlteracoes");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,6 +13,7 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Data
         public DbSet<PlanoTabela> PlanoTabelas { get; set; } = null!;
         public DbSet<FaixaPrecoPlano> Faixas { get; set; } = null!;
         public DbSet<RedeCredenciada> Redes { get; set; } = null!;
+        public DbSet<RedeAlteracaoHistorico> RedeAlteracaoHistoricos { get; set; } = null!;
         public DbSet<PlanoInformacao> PlanoInformacoes { get; set; } = null!;
         public DbSet<LogImportacao> Logs { get; set; } = null!;
         public DbSet<Profissao> Profissoes { get; set; } = null!;
@@ -81,6 +82,22 @@ namespace CapturaSaude.CatalogoPlanos.Infra.Data
                 b.HasOne(x => x.PlanoSaude).WithMany(p => p.Redes).HasForeignKey(x => x.PlanoSaudeId);
                 b.HasIndex(x => x.CodigoExterno);
                 b.Property(x => x.Score).HasPrecision(18, 2);
+                b.Property(x => x.Latitude).HasPrecision(10, 7);
+                b.Property(x => x.Longitude).HasPrecision(10, 7);
+                b.Property(x => x.ScoreGeocoding).HasPrecision(5, 2);
+                b.HasIndex(x => x.GeocodingProcessado);
+                b.HasIndex(x => x.RevisaoManual);
+            });
+
+            modelBuilder.Entity<RedeAlteracaoHistorico>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Campo).IsRequired();
+                b.Property(x => x.OrigemAlteracao).IsRequired();
+                b.HasIndex(x => x.RedeCredenciadaId);
+                b.HasOne(x => x.RedeCredenciada)
+                    .WithMany(x => x.HistoricoAlteracoes)
+                    .HasForeignKey(x => x.RedeCredenciadaId);
             });
 
             modelBuilder.Entity<PlanoInformacao>(b =>

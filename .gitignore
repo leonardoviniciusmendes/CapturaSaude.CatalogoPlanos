@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+
+.dotnet/
+.nuget/
+.android-user/
+.docker-config/
+
+*.user
+*.suo
+*.log

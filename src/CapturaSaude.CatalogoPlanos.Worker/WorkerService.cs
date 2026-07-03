@@ -1,6 +1,4 @@
 using CapturaSaude.CatalogoPlanos.Aplicacao.Services;
-using CapturaSaude.CatalogoPlanos.Infra.Data;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 
 namespace CapturaSaude.CatalogoPlanos.Worker
@@ -23,7 +21,6 @@ namespace CapturaSaude.CatalogoPlanos.Worker
                 try
                 {
                     using var scope = _sp.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                     var service = scope.ServiceProvider.GetRequiredService<ImportService>();
 
                     await service.ProcessPendingAsync(stoppingToken);
